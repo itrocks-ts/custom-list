@@ -1,9 +1,10 @@
 import { Request } from '@itrocks/action-request'
 
 export type ListState = {
-	columns?: string[]
-	filter?:  Record<string, string>
-	sort?:    [string, boolean][]
+	columns?:      string[]
+	columnWidths?: Record<string, number>
+	filter?:       Record<string, string>
+	sort?:         [string, boolean][]
 }
 
 export type ListUser = {

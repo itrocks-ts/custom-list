@@ -40,11 +40,15 @@ after(async () => { await rm(directory, { force: true, recursive: true }) })
 test('names are simplified for identity while JSON retains the exact label and applied state', async () => {
 	assert.equal(simplifiedName('  Films prêtés ! '), 'films-pretes')
 	const current = request()
+	current.request.session.current.columnWidths = { title: 180 }
 	await lists(owner).save(current, '  Films prêtés ! ', 'private')
 	const saved = JSON.parse(await readFile(join(directory, 'app/movie/films-pretes-42.json'), 'utf8'))
 	assert.equal(saved.name, '  Films prêtés ! ')
 	assert.deepEqual(saved.owner, owner)
-	assert.deepEqual(saved.state, state)
+	assert.deepEqual(saved.state, { ...state, columnWidths: { title: 180 } })
+	current.request.session.current = {}
+	await lists(owner).load(current, 'films-pretes-42')
+	assert.deepEqual(current.request.session.current.columnWidths, { title: 180 })
 	assert.deepEqual(await lists(owner).check('Films pretes', 'private'), { exists: true, key: 'films-pretes-42' })
 	assert.equal((await lists(owner).check('Films pretes', 'public')).exists, false)
 	assert.equal((await lists(other).check('Films pretes', 'private')).exists, false)
